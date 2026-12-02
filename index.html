@@ -73,6 +73,7 @@ svg .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
       <span><i class="sw" style="background:var(--review)"></i>интервью → решение</span>
       <span><i class="sw" style="background:var(--mail)"></i>письмо в пути</span>
       <span><i class="sw" style="background:repeating-linear-gradient(90deg,var(--pending) 0 5px,transparent 5px 9px)"></i>ждёт решения</span>
+      <span><i class="sw" style="background:var(--muted);opacity:.35"></i>дата этапа неизвестна (до паспорта или письма)</span>
     </div>
     <div class="scroller"><svg id="gantt" role="img" aria-label="Таймлайн заявок на гражданство по фаст-треку"></svg></div>
   </section>
@@ -98,7 +99,7 @@ svg .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 </main>
 
 <script>
-// [name (removed), member?, submitted, interview, decision (date in letter), letter received]
+// [name (removed), member?, submitted, interview, decision (date in letter), letter received, passport]
 const DATA = [
   ["", 0, "2024-08-12", "2024-11-11"],
   ["", 1, "2024-10-11", "2025-02-25", "2025-05-05", "2025-05-16"],
@@ -127,7 +128,7 @@ const DATA = [
   ["", 1, "2025-08-14", "2026-01-15", "2026-04-09", "2026-07-20"],
   ["", 1, "2025-08-22", "2026-02-16", "2026-04-23", "2026-05-05"],
   ["", 1, "2025-09-10", "2026-03-18", "2026-04-23", "2026-05-05"],
-  ["", 1, "2025-10-21", "2026-07-29"],
+  ["", 1, "2025-10-21", "2026-07-29", null, null, "2026-11-20"],
   ["", 1, "2025-11-05", "2026-10-06", "2026-11-13", "2026-11-25"],
   ["", 1, "2025-11-05", "2026-10-05", "2026-11-13"],
   ["", 1, "2025-11-20", "2026-11-06"],
@@ -149,7 +150,7 @@ const months = (a, b) => (d(b) - d(a)) / 86400000 / 30.44;
 function gantt() {
   const svg = document.getElementById("gantt");
   // Only interviews from mid-2026 can still be waiting; older rows without an outcome are just unknown.
-  const rows = DATA.filter(r => r[4] || r[5] || (r[3] && r[3] >= "2026-07-01"));
+  const rows = DATA.filter(r => r[4] || r[5] || r[6] || (r[3] && r[3] >= "2026-07-01"));
   const W = 980, L = 92, R = 16, T = 28, row = 22, H = T + rows.length * row + 10;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
   const x0 = d("2024-08-01"), x1 = d("2026-12-31");
@@ -164,10 +165,10 @@ function gantt() {
   el("line", { x1: tx, x2: tx, y1: T - 10, y2: H - 6, stroke: "var(--fg)", "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
   el("text", { x: tx - 4, y: 24, "font-size": 11, "text-anchor": "end", class: "muted" }, svg, "сегодня");
 
-  rows.forEach(([, , sub, intv, dec, rec], i) => {
+  rows.forEach(([, , sub, intv, dec, rec, pass], i) => {
     const y = T + i * row + 4, h = 12;
     const g = el("g", {}, svg);
-    el("title", {}, g, `Подача ${fmt(sub)}` + (intv ? `, интервью ${fmt(intv)}` : "") + (dec ? `, решение ${fmt(dec)}` : "") + (rec ? `, письмо получено ${fmt(rec)}` : ""));
+    el("title", {}, g, `Подача ${fmt(sub)}` + (intv ? `, интервью ${fmt(intv)}` : "") + (dec ? `, решение ${fmt(dec)}` : "") + (rec ? `, письмо получено ${fmt(rec)}` : "") + (pass ? `, паспорт ${fmt(pass)}` : ""));
     el("text", { x: L - 8, y: y + 10, "font-size": 12, "text-anchor": "end", class: "muted mono" }, g, fmt(sub));
     const bar = (a, b, fill, extra = {}) => el("rect", { x: x(a), y, width: Math.max(2, x(b) - x(a)), height: h, rx: 2, fill, ...extra }, g);
     const reviewEnd = dec || rec;
@@ -175,7 +176,9 @@ function gantt() {
     else bar(sub, reviewEnd, "var(--muted)", { opacity: 0.35 });
     if (intv && reviewEnd) bar(intv, reviewEnd, "var(--review)");
     if (dec && rec) bar(dec, rec, "var(--mail)");
-    if (intv && !reviewEnd) el("line", { x1: x(intv), x2: tx, y1: y + h / 2, y2: y + h / 2, stroke: "var(--pending)", "stroke-width": 3, "stroke-dasharray": "5 4" }, g);
+    // Only the passport date is known: the decision happened somewhere inside this bar.
+    if (intv && !reviewEnd && pass) bar(intv, pass, "var(--muted)", { opacity: 0.35 });
+    if (intv && !reviewEnd && !pass) el("line", { x1: x(intv), x2: tx, y1: y + h / 2, y2: y + h / 2, stroke: "var(--pending)", "stroke-width": 3, "stroke-dasharray": "5 4" }, g);
     if (intv && dec && !rec) el("circle", { cx: x(dec), cy: y + h / 2, r: 4, fill: "var(--review)" }, g);
   });
 }
