@@ -86,12 +86,12 @@ svg .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
   <section>
     <h2>Сроки растут или сокращаются</h2>
-    <p>Здесь заявка стоит на дате события, а не подачи: точка на дате интервью или решения, по вертикали сколько месяцев прошло с подачи. Так видно, сколько ждут те, до кого очередь дошла сейчас. Линия — медиана за предыдущие 3 месяца. Окно в 1 месяц почти всегда пустое: в среднем в чате появляется одно интервью в месяц.</p>
+    <p>Здесь заявка стоит на дате события, а не подачи: точка на дате интервью или решения, по вертикали сколько месяцев прошло с подачи. Так видно, сколько ждут те, до кого очередь дошла сейчас. Линия — среднее за предыдущие 3 месяца. Окно в 1 месяц почти всегда пустое: в среднем в чате появляется одно интервью в месяц.</p>
     <div class="legend">
       <span><i class="sw" style="background:var(--wait)"></i>подача → интервью</span>
       <span><i class="sw" style="background:var(--total)"></i>подача → решение</span>
     </div>
-    <div class="scroller"><svg id="trend" role="img" aria-label="Скользящая медиана срока ожидания по дате интервью и решения"></svg></div>
+    <div class="scroller"><svg id="trend" role="img" aria-label="Скользящее среднее срока ожидания по дате интервью и решения"></svg></div>
     <p style="margin-top:14px">До весны 2026 интервью проходили через 5-6 месяцев после подачи, осенью 2026 уже через 11. С апреля по июль 2026 об интервью в чате не писал никто. Подача от 12 января 2026 дошла до интервью за 10.6 месяца, чуть быстрее ноябрьских. За ноябрь очередь продвинулась на 2 месяца подач (с 20 ноября до 12 января). Это первый признак, что срок перестал расти, но пока по одной заявке.</p>
   </section>
 
@@ -231,7 +231,7 @@ function trend() {
     el("text", { x: x(d(iso)), y: H - B + 18, "font-size": 11, "text-anchor": "middle", class: "muted" }, svg, `${MONTHS[m]} ${String(yy).slice(2)}`);
   }
   el("text", { x: W - R, y: H - 6, "font-size": 11, "text-anchor": "end", class: "muted" }, svg, "дата события");
-  const median = a => { const s = [...a].sort((p, q) => p - q), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+  const mean = a => a.reduce((p, q) => p + q, 0) / a.length;
   const series = [
     { color: "var(--wait)", label: "интервью", pts: DATA.filter(r => r[3]).map(r => [d(r[3]), months(r[2], r[3]), r]) },
     { color: "var(--total)", label: "решение", pts: DATA.filter(r => r[4] || r[5]).map(r => [d(r[4] || r[5]), months(r[2], r[4] || r[5]), r]) },
@@ -244,7 +244,7 @@ function trend() {
     for (const t of steps) {
       const w = pts.filter(p => p[0] <= t && t - p[0] < WINDOW * 86400000).map(p => p[1]);
       if (!w.length) { pen = false; continue; }
-      last = [t, median(w)];
+      last = [t, mean(w)];
       path += `${pen ? "L" : "M"}${x(t).toFixed(1)},${y(last[1]).toFixed(1)}`; pen = true;
     }
     el("path", { d: path, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
