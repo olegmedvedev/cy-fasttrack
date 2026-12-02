@@ -15,16 +15,17 @@
   --review: #4f7a5a;    /* olive: interview -> decision */
   --mail: #c9b78f;      /* sand: letter in the post */
   --pending: #b8693a;
+  --total: #3d6fb0;     /* blue: submission -> decision, trend chart only */
   --font-display: "Unbounded", "Golos Text", system-ui, sans-serif;
   --font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #161917; --surface: #1e2220; --fg: #e9ebe6; --muted: #9aa19b; --line: #333a36;
-  --wait: #d98a57; --review: #7fb08a; --mail: #8f8466; --pending: #d98a57; color-scheme: dark } }
+  --wait: #d98a57; --review: #7fb08a; --mail: #8f8466; --pending: #d98a57; --total: #6f9fe0; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #161917; --surface: #1e2220; --fg: #e9ebe6; --muted: #9aa19b; --line: #333a36;
-  --wait: #d98a57; --review: #7fb08a; --mail: #8f8466; --pending: #d98a57; color-scheme: dark }
+  --wait: #d98a57; --review: #7fb08a; --mail: #8f8466; --pending: #d98a57; --total: #6f9fe0; color-scheme: dark }
 
 body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -49,19 +50,19 @@ svg .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .finding p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 .foot { font-size: 13px; color: var(--muted); max-width: 72ch; }
 </style>
-
 </head>
 <body>
+
 <main>
   <header>
     <h1>Сколько ждут гражданство по фаст-треку</h1>
-    <p class="lead">По сообщениям чата «Ксеномалакес» с ноября 2024 по 23 ноября 2026: <b>31 заявка по фаст-треку</b> (20 от участников, 11 от знакомых и из пересланных постов). Основная часть ожидания приходится на этап до интервью. Для подач с осени 2025 он растянулся почти до года.</p>
+    <p class="lead">По сообщениям чата «Ксеномалакес» с ноября 2024 по 2 декабря 2026: <b>32 заявки по фаст-треку</b> (21 от участников, 11 от знакомых и из пересланных постов). Основная часть ожидания приходится на этап до интервью. Для подач с осени 2025 он растянулся почти до года и пока не сокращается.</p>
   </header>
 
   <div class="findings">
-    <div class="finding hot"><div class="num">~11 мес</div><p>от подачи до интервью для подач конца октября и ноября 2025. Год назад это занимало около 5-6 месяцев.</p></div>
+    <div class="finding hot"><div class="num">~11 мес</div><p>от подачи до интервью для подач с конца октября 2025 по январь 2026. Год назад это занимало около 5-6 месяцев.</p></div>
     <div class="finding"><div class="num">1-2.5 мес</div><p>от интервью до решения. Этот срок почти не меняется.</p></div>
-    <div class="finding"><div class="num">4 из 18</div><p>писем с решением потерялись на почте.</p></div>
+    <div class="finding"><div class="num">4 из 19</div><p>писем с решением потерялись на почте.</p></div>
   </div>
 
   <section>
@@ -80,6 +81,17 @@ svg .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     <h2>Срок до интервью по дате подачи</h2>
     <p>Каждая точка — заявка: по горизонтали дата подачи, по вертикали сколько месяцев ждали интервью. Подачи до лета 2025 укладываются в 3-7 месяцев, ноябрьские уходят к 11-12.</p>
     <div class="scroller"><svg id="scatter" role="img" aria-label="Месяцев до интервью в зависимости от даты подачи"></svg></div>
+  </section>
+
+  <section>
+    <h2>Сроки растут или сокращаются</h2>
+    <p>Здесь заявка стоит на дате события, а не подачи: точка на дате интервью или решения, по вертикали сколько месяцев прошло с подачи. Так видно, сколько ждут те, до кого очередь дошла сейчас. Линия — медиана за предыдущие 3 месяца. Окно в 1 месяц почти всегда пустое: в среднем в чате появляется одно интервью в месяц.</p>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--wait)"></i>подача → интервью</span>
+      <span><i class="sw" style="background:var(--total)"></i>подача → решение</span>
+    </div>
+    <div class="scroller"><svg id="trend" role="img" aria-label="Скользящая медиана срока ожидания по дате интервью и решения"></svg></div>
+    <p style="margin-top:14px">До весны 2026 интервью проходили через 5-6 месяцев после подачи, осенью 2026 уже через 11. С апреля по июль 2026 об интервью в чате не писал никто. Подача от 12 января 2026 дошла до интервью за 10.6 месяца, чуть быстрее ноябрьских. За ноябрь очередь продвинулась на 2 месяца подач (с 20 ноября до 12 января). Это первый признак, что срок перестал расти, но пока по одной заявке.</p>
   </section>
 
   <p class="foot">Даты взяты из сообщений участников. Где дата не названа прямо, она выведена из даты сообщения, а при известном только месяце берётся его середина. Решение — дата, указанная в письме. Если её не называли, отрезок «интервью → решение» доведён до получения письма. Заявки, которых ещё не позвали на интервью, на графиках не видны, поэтому для поздних подач реальный срок ещё больше.</p>
@@ -116,11 +128,12 @@ const DATA = [
   ["", 1, "2025-08-22", "2026-02-16", "2026-04-23", "2026-05-05"],
   ["", 1, "2025-09-10", "2026-03-18", "2026-04-23", "2026-05-05"],
   ["", 1, "2025-10-21", "2026-07-29"],
-  ["", 1, "2025-11-05", "2026-10-06"],
+  ["", 1, "2025-11-05", "2026-10-06", "2026-11-13", "2026-11-25"],
   ["", 1, "2025-11-05", "2026-10-05", "2026-11-13"],
   ["", 1, "2025-11-20", "2026-11-06"],
+  ["", 1, "2026-01-12", "2026-12-02"],
 ];
-const TODAY = "2026-11-23";
+const TODAY = "2026-12-02";
 const NS = "http://www.w3.org/2000/svg";
 const d = s => s ? new Date(s + "T00:00:00Z") : null;
 const MONTHS = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
@@ -171,7 +184,7 @@ function scatter() {
   const svg = document.getElementById("scatter");
   const W = 980, H = 340, L = 48, R = 16, T = 16, B = 40;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
-  const x0 = d("2024-08-01"), x1 = d("2025-12-01"), yMax = 13;
+  const x0 = d("2024-08-01"), x1 = d("2026-02-01"), yMax = 13;
   const x = s => L + (d(s) - x0) / (x1 - x0) * (W - L - R);
   const y = v => T + (1 - v / yMax) * (H - T - B);
   for (let v = 0; v <= 12; v += 3) {
@@ -197,7 +210,50 @@ function scatter() {
   el("text", { x: lx + 120, y: T + 12, "font-size": 12 }, svg, "знакомые");
 }
 
-gantt(); scatter();
+function trend() {
+  const svg = document.getElementById("trend");
+  const W = 980, H = 340, L = 48, R = 100, T = 16, B = 40, WINDOW = 91;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  const x0 = d("2024-11-01"), x1 = d("2026-12-31"), yMax = 13;
+  const x = t => L + (t - x0) / (x1 - x0) * (W - L - R);
+  const y = v => T + (1 - v / yMax) * (H - T - B);
+  for (let v = 0; v <= 12; v += 3) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": 0.8 }, svg);
+    el("text", { x: L - 8, y: y(v) + 4, "font-size": 11, "text-anchor": "end", class: "muted mono" }, svg, v);
+  }
+  el("text", { x: L, y: T - 4, "font-size": 11, class: "muted" }, svg, "мес. с подачи");
+  for (let yy = 2024, m = 10; ; m += 2) {
+    if (m > 11) { m -= 12; yy++; }
+    const iso = `${yy}-${String(m + 1).padStart(2, "0")}-01`; if (d(iso) > x1) break;
+    el("text", { x: x(d(iso)), y: H - B + 18, "font-size": 11, "text-anchor": "middle", class: "muted" }, svg, `${MONTHS[m]} ${String(yy).slice(2)}`);
+  }
+  el("text", { x: W - R, y: H - 6, "font-size": 11, "text-anchor": "end", class: "muted" }, svg, "дата события");
+  const median = a => { const s = [...a].sort((p, q) => p - q), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+  const series = [
+    { color: "var(--wait)", label: "интервью", pts: DATA.filter(r => r[3]).map(r => [d(r[3]), months(r[2], r[3]), r]) },
+    { color: "var(--total)", label: "решение", pts: DATA.filter(r => r[4] || r[5]).map(r => [d(r[4] || r[5]), months(r[2], r[4] || r[5]), r]) },
+  ];
+  for (const { color, label, pts } of series) {
+    let path = "", pen = false, last;
+    // Step back from today so the line always ends on the latest data.
+    const first = pts.reduce((a, p) => Math.min(a, p[0]), Infinity), steps = [];
+    for (let t = +d(TODAY); t >= first; t -= 7 * 86400000) steps.unshift(t);
+    for (const t of steps) {
+      const w = pts.filter(p => p[0] <= t && t - p[0] < WINDOW * 86400000).map(p => p[1]);
+      if (!w.length) { pen = false; continue; }
+      last = [t, median(w)];
+      path += `${pen ? "L" : "M"}${x(t).toFixed(1)},${y(last[1]).toFixed(1)}`; pen = true;
+    }
+    el("path", { d: path, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    for (const [t, v, [, , sub, intv, dec, rec]] of pts) {
+      const c = el("circle", { cx: x(t), cy: y(v), r: 4.5, fill: color, "fill-opacity": 0.35, stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+      el("title", {}, c, `Подача ${fmt(sub)}` + (intv ? `, интервью ${fmt(intv)}` : "") + (dec ? `, решение ${fmt(dec)}` : "") + (rec ? `, письмо ${fmt(rec)}` : "") + ` (${v.toFixed(1)} мес.)`);
+    }
+    if (pen) el("text", { x: x(last[0]) + 8, y: y(last[1]) + 4, "font-size": 12, class: "mono" }, svg, `${last[1].toFixed(1)} ${label}`);
+  }
+}
+
+gantt(); scatter(); trend();
 </script>
 
 </body>
